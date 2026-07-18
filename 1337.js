@@ -17,8 +17,8 @@
     'use strict';
 
     // Engellemek istediğin uploader isimleri (küçük harf olarak yazın)
-    const engellenenler = ['dr4go2', 'exportericv','v3sp4exp0rt','realdmdj','robbyrs','mcududes'];
-		const hides = ['div.top-bar','div.logo','nav','aside','footer']
+    const engellenenler = ['dr4go2', 'exportericv','v3sp4exp0rt','realdmdj','robbyrs','mcududes','k0rs4r','sava'];
+	const hides = ['div.top-bar','div.logo','nav','aside','footer']
   
   	function gizle() {
       	hides.forEach(nesne => {

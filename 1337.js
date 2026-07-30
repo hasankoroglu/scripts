@@ -18,7 +18,7 @@
 
     // Engellemek istediğin uploader isimleri (küçük harf olarak yazın)
     const engellenenler = ['dr4go2', 'exportericv','v3sp4exp0rt','realdmdj','robbyrs','mcududes','k0rs4r','sava'];
-	const hides = ['div.top-bar','div.logo','nav','aside','footer']
+	  const hides = ['div.top-bar','div.logo','nav','aside','footer']
   
   	function gizle() {
       	hides.forEach(nesne => {
@@ -38,8 +38,9 @@
             let gizle = false;
 
             // 1. Kriter: Belirli href değerine sahip ikon var mı?
-            const ikonLink = satir.querySelector('a[href="/sub/73/0/"]');
-            if (ikonLink) {
+            const ikonLink0 = satir.querySelector('a[href="/sub/73/0/"]');
+            const ikonLink1 = satir.querySelector('a[href="/sub/4/0/"]');
+            if (ikonLink0 || ikonLink1) {
                 gizle = true;
             }
 

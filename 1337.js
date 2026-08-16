@@ -17,7 +17,7 @@
     'use strict';
 
     // Engellemek istediğin uploader isimleri (küçük harf olarak yazın)
-    const engellenenler = ['dr4go2', 'exportericv','v3sp4exp0rt','realdmdj','robbyrs','mcududes','k0rs4r','sava'];
+    const engellenenler = ['dr4go2', 'exportericv','v3sp4exp0rt','realdmdj','robbyrs','mcududes','k0rs4r','sava','lulloz','paso77'];
 	  const hides = ['div.top-bar','div.logo','nav','aside','footer']
   
   	function gizle() {
@@ -53,6 +53,14 @@
                 }
             }
 
+            const torrentIsmiHucresi = satir.querySelector('td.coll-1');
+            if (torrentIsmiHucresi && !gizle) {
+                const torrentIsmi = torrentIsmiHucresi.textContent.trim().toLowerCase();
+                if (torrentIsmi.indexOf("tagalog")>=0 || torrentIsmi.indexOf("sex")>=0) {
+                    gizle = true;
+                }
+            }
+          
             // Eğer kriterlere uyuyorsa gizle, uymuyorsa işaretle
             if (gizle) {
                 satir.style.display = 'none';

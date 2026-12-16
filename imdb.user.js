@@ -4,10 +4,10 @@
 // @namespace   hasankoroglu.com
 // @description IMDb film/dizi sayfasına Türkçe Altyazı, OpenSubtitles ve 1337x linkleri ekler, özeti Türkçeye çevirir, reklamları gizler.
 // @match       https://www.imdb.com/*
-// @version     6.1
-// @grant       GM.xmlHttpRequest
+// @version     6.2
 // @grant       GM_xmlhttpRequest
 // @connect     translate.googleapis.com
+// @connect     clients5.google.com
 // @run-at      document-start
 // @downloadURL https://raw.githubusercontent.com/hasankoroglu/scripts/main/imdb.user.js
 // @updateURL   https://raw.githubusercontent.com/hasankoroglu/scripts/main/imdb.user.js
@@ -299,7 +299,7 @@
       const text = plot ? getPlotText(plot) : '';
       if (!text) return;
 
-      const entry = { state: 'loading', text: '', visible: true };
+      const entry = { state: 'loading', text: '', source: text, visible: true };
       translations.set(imdbId, entry);
       scheduleEnsure();
 
@@ -321,11 +321,6 @@
       return;
     }
 
-    const content =
-      st.state === 'loading' ? 'Çevriliyor…' :
-      st.state === 'error' ? `Çeviri alınamadı (${st.text}). Tekrar denemek için ikona tıklayın.` :
-      st.text;
-
     if (!box || box.previousElementSibling !== plot) {
       if (box) box.remove();
       box = document.createElement('div');
@@ -333,40 +328,71 @@
       box.lang = 'tr';
       plot.insertAdjacentElement('afterend', box);
     }
-    if (box.textContent !== content) box.textContent = content;
+
+    // Aynı durumu tekrar tekrar çizmeyelim (observer döngüsünü önler).
+    const key = st.state + '|' + st.text;
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
+    box.textContent = '';
+
+    if (st.state === 'loading') {
+      box.textContent = 'Çevriliyor…';
+    } else if (st.state === 'done') {
+      box.textContent = st.text;
+    } else {
+      box.append(`Çeviri alınamadı (${st.text}). Tekrar denemek için ikona tıklayın ya da `);
+      const a = document.createElement('a');
+      a.href = 'https://translate.google.com/?sl=auto&tl=tr&op=translate&text=' +
+        encodeURIComponent(st.source);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = "Google Translate'te açın";
+      box.append(a, '.');
+    }
   }
 
-  function translateToTurkish(text) {
-    const url =
-      'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t&q=' +
-      encodeURIComponent(text);
-
-    const parse = (data) => {
+  // Ücretsiz, anahtarsız Google çeviri adresleri. Biri hata verirse (ör. 429)
+  // sıradaki denenir.
+  const TRANSLATE_ENDPOINTS = [
+    {
+      url: (q) => `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t&q=${q}`,
       // [[["çeviri", "orijinal", ...], ...], ...] → parçaları birleştir
-      const out = data[0].map((seg) => seg[0]).join('').trim();
-      if (!out) throw new Error('boş yanıt');
-      return out;
-    };
+      parse: (data) => data[0].map((seg) => seg[0]).join(''),
+    },
+    {
+      url: (q) => `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=tr&q=${q}`,
+      // [["çeviri", "en"]] veya ["çeviri"]
+      parse: (data) => (Array.isArray(data[0]) ? data[0][0] : data[0]),
+    },
+  ];
 
-    const gmXhr =
-      (typeof GM !== 'undefined' && GM.xmlHttpRequest) ||
-      (typeof GM_xmlhttpRequest !== 'undefined' && GM_xmlhttpRequest);
-
-    if (!gmXhr) {
-      return fetch(url).then((r) => {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      }).then(parse);
+  async function translateToTurkish(text) {
+    const q = encodeURIComponent(text);
+    let lastError;
+    for (const ep of TRANSLATE_ENDPOINTS) {
+      try {
+        const out = String(ep.parse(await getJson(ep.url(q))) || '').trim();
+        if (out) return out;
+        lastError = new Error('boş yanıt');
+      } catch (e) {
+        lastError = e;
+      }
     }
+    throw lastError;
+  }
 
+  function getJson(url) {
     return new Promise((resolve, reject) => {
-      gmXhr({
+      GM_xmlhttpRequest({
         method: 'GET',
         url,
+        // Tarayıcıdaki Google çerezlerini gönderme: çerezli istekler 429
+        // (Too Many Requests) ile reddedilebiliyor.
+        anonymous: true,
         timeout: 15000,
         onload: (r) => {
           if (r.status !== 200) return reject(new Error('HTTP ' + r.status));
-          try { resolve(parse(JSON.parse(r.responseText))); } catch (e) { reject(e); }
+          try { resolve(JSON.parse(r.responseText)); } catch (e) { reject(new Error('geçersiz yanıt')); }
         },
         onerror: () => reject(new Error('ağ hatası')),
         ontimeout: () => reject(new Error('zaman aşımı')),

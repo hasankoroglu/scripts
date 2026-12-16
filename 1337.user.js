@@ -11,6 +11,8 @@
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=1337x.to
 // @grant        none
 // @run-at       document-end
+// @downloadURL  https://raw.githubusercontent.com/hasankoroglu/scripts/main/1337.user.js
+// @updateURL    https://raw.githubusercontent.com/hasankoroglu/scripts/main/1337.user.js
 // ==/UserScript==
 
 (function() {

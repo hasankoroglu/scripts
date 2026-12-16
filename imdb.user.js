@@ -9,8 +9,8 @@
 // @grant       GM_xmlhttpRequest
 // @connect     translate.googleapis.com
 // @run-at      document-start
-// @downloadURL https://update.greasyfork.org/scripts/5230/IMDb%20Altyaz%C4%B1%2C%20Torrent.user.js
-// @updateURL   https://update.greasyfork.org/scripts/5230/IMDb%20Altyaz%C4%B1%2C%20Torrent.meta.js
+// @downloadURL https://raw.githubusercontent.com/hasankoroglu/scripts/main/imdb.user.js
+// @updateURL   https://raw.githubusercontent.com/hasankoroglu/scripts/main/imdb.user.js
 // ==/UserScript==
 
 (function () {
